@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>知行合一 · 测试合集</title>
+<style>
+  :root{
+    --paper:#f3ede1; --paper2:#ece3d2;
+    --ink:#2a2622; --ink-soft:#5b5249;
+    --cinnabar:#b23a30; --cinnabar-soft:#c75a4e;
+    --gold:#9a7b3f; --line:#cbbfa8; --shadow:rgba(60,45,30,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;
+    color:var(--ink);
+    background:radial-gradient(120% 80% at 50% -10%, #faf6ec 0%, var(--paper) 45%, var(--paper2) 100%);
+    min-height:100vh; line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(120,95,60,.035) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(120,95,60,.03) 0 1px, transparent 1px 4px);
+    mix-blend-mode:multiply;
+  }
+  #app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 20px 48px;min-height:100vh;display:flex;flex-direction:column;}
+  .page{display:none;flex:1;flex-direction:column;}
+  .page.active{display:flex;animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  /* 首页 */
+  .home-title{text-align:center;font-size:30px;letter-spacing:5px;margin:14px 0 4px;font-weight:700;}
+  .home-sub{text-align:center;color:var(--ink-soft);font-size:14px;letter-spacing:2px;margin-bottom:26px;}
+  .testcard{
+    background:rgba(255,255,255,.5);border:1.5px solid var(--line);border-radius:16px;
+    padding:20px 18px;margin-bottom:16px;cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s;
+  }
+  .testcard:active{transform:scale(.99);}
+  .testcard:hover{border-color:var(--cinnabar-soft);box-shadow:0 6px 18px var(--shadow);}
+  .testcard .tc-top{display:flex;align-items:center;justify-content:space-between;}
+  .testcard .tc-name{font-size:22px;letter-spacing:2px;font-weight:700;}
+  .testcard .tc-tag{font-size:12px;color:var(--cinnabar);border:1px solid var(--cinnabar-soft);border-radius:99px;padding:2px 10px;letter-spacing:1px;}
+  .testcard .tc-desc{font-size:14px;color:var(--ink-soft);margin-top:8px;line-height:1.7;}
+  .testcard .tc-go{margin-top:12px;font-size:13px;color:var(--gold);letter-spacing:1px;}
+
+  /* 封面 */
+  .seal{width:74px;height:74px;margin:8px auto 18px;border:2.5px solid var(--cinnabar);border-radius:8px;color:var(--cinnabar);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:0 0 0 4px rgba(178,58,48,.08) inset;letter-spacing:2px;}
+  .cover-title{font-size:36px;text-align:center;letter-spacing:6px;margin:6px 0 2px;font-weight:700;}
+  .cover-sub{text-align:center;color:var(--ink-soft);font-size:15px;letter-spacing:2px;margin-bottom:6px;}
+  .quote{text-align:center;color:var(--gold);font-size:14px;margin:18px 0 26px;letter-spacing:1px;font-style:italic;}
+  .meta{display:flex;justify-content:center;gap:18px;color:var(--ink-soft);font-size:14px;margin-bottom:30px;}
+  .meta b{color:var(--cinnabar);font-size:17px;}
+  .desc{background:rgba(255,255,255,.45);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--ink-soft);margin-bottom:28px;}
+
+  .btn{display:block;width:100%;border:none;cursor:pointer;background:linear-gradient(180deg,#332e29,#221e1a);color:var(--paper);font-family:inherit;font-size:19px;letter-spacing:6px;padding:15px;border-radius:12px;box-shadow:0 6px 16px var(--shadow);transition:transform .15s ease,box-shadow .15s ease;}
+  .btn:active{transform:translateY(2px);box-shadow:0 3px 8px var(--shadow);}
+  .btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);box-shadow:none;font-size:14px;letter-spacing:2px;margin-top:14px;}
+
+  /* 答题 */
+  .topbar{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:8px;}
+  .progress{height:8px;background:rgba(120,95,60,.16);border-radius:99px;overflow:hidden;margin-bottom:6px;}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ink),var(--cinnabar));border-radius:99px;transition:width .35s ease;}
+  .qcount{text-align:right;font-size:12px;color:var(--ink-soft);margin-bottom:22px;}
+  .qtext{font-size:21px;line-height:1.8;margin:10px 0 24px;letter-spacing:1px;}
+  .qtag{display:inline-block;font-size:12px;color:var(--cinnabar);border:1px solid var(--cinnabar-soft);border-radius:99px;padding:2px 10px;margin-bottom:8px;letter-spacing:1px;}
+  .opts{display:flex;flex-direction:column;gap:13px;}
+  .opt{background:rgba(255,255,255,.5);border:1.5px solid var(--line);border-radius:12px;padding:15px 16px;font-size:16px;cursor:pointer;transition:transform .15s ease,border-color .2s,background .2s;display:flex;align-items:center;gap:12px;}
+  .opt:active{transform:scale(.99);}
+  .opt .k{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--cinnabar);color:var(--cinnabar);display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .opt.sel{border-color:var(--cinnabar);background:rgba(178,58,48,.08);}
+  .opt:hover{border-color:var(--cinnabar-soft);}
+  .navrow{display:flex;gap:12px;margin-top:auto;padding-top:22px;}
+  .navrow .btn{flex:1;font-size:15px;letter-spacing:3px;padding:12px;}
+  .navrow .btn.ghost{margin-top:0;}
+
+  /* 结果 */
+  .result-head{text-align:center;}
+  .scorelabel{font-size:13px;color:var(--ink-soft);letter-spacing:3px;margin-bottom:2px;}
+  .bigscore{font-size:62px;font-weight:700;color:var(--cinnabar);line-height:1;margin:2px 0;letter-spacing:2px;}
+  .bigscore small{font-size:20px;color:var(--ink-soft);font-weight:400;}
+  .rtitle{font-size:24px;letter-spacing:3px;margin:4px 0 2px;}
+  .rsub{color:var(--gold);font-size:14px;letter-spacing:2px;margin-bottom:6px;}
+  .rstamp{display:inline-block;margin:10px auto 4px;border:2px solid var(--cinnabar);color:var(--cinnabar);border-radius:8px;padding:4px 12px;font-size:14px;letter-spacing:3px;transform:rotate(-6deg);animation:stamp .5s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes stamp{from{transform:rotate(-6deg) scale(2.4);opacity:0;}to{transform:rotate(-6deg) scale(1);opacity:1;}}
+  .card{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;}
+  .card h3{margin:0 0 12px;font-size:16px;letter-spacing:2px;color:var(--ink);border-left:4px solid var(--cinnabar);padding-left:10px;}
+  .gapbar{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--ink-soft);}
+  .gapbar .lab{flex:0 0 72px;}
+  .gapbar .track{flex:1;height:12px;background:rgba(120,95,60,.14);border-radius:99px;overflow:hidden;}
+  .gapbar .track > i{display:block;height:100%;border-radius:99px;transition:width .6s ease;}
+  .gapbar .val{flex:0 0 34px;text-align:right;color:var(--ink);}
+  .gapnote{font-size:13px;color:var(--cinnabar);margin-top:6px;text-align:center;letter-spacing:1px;}
+  .analysis p{font-size:14.5px;color:var(--ink-soft);margin:0 0 12px;}
+  .analysis p:last-child{margin:0;}
+  .analysis .lab2{color:var(--cinnabar);font-weight:700;}
+  svg{display:block;margin:0 auto;max-width:100%;}
+  .share{background:rgba(178,58,48,.06);border:1px dashed var(--cinnabar-soft);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--ink-soft);margin:14px 0;white-space:pre-wrap;line-height:1.7;}
+  .footer{text-align:center;color:var(--line);font-size:12px;margin-top:20px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 首页 -->
+  <section class="page active" id="home">
+    <div class="home-title">测一测 · 你是哪一种</div>
+    <div class="home-sub">两套自测，看清你的底层特质</div>
+    <div id="testList"></div>
+    <div class="footer">所有测试纯前端运行，数据仅存于本机浏览器。</div>
+  </section>
+
+  <!-- 封面 -->
+  <section class="page" id="cover">
+    <div class="seal" id="coverSeal">知</div>
+    <div class="cover-title" id="coverTitle"></div>
+    <div class="cover-sub" id="coverSub"></div>
+    <div class="quote" id="coverQuote"></div>
+    <div class="meta" id="coverMeta"></div>
+    <div class="desc" id="coverDesc"></div>
+    <button class="btn" id="startBtn">开 始 测 试</button>
+    <button class="btn ghost" id="backHomeBtn">返回首页</button>
+  </section>
+
+  <!-- 答题 -->
+  <section class="page" id="quiz">
+    <div class="topbar"><span id="dimTag"></span><span id="pgTag"></span></div>
+    <div class="progress"><i id="progBar"></i></div>
+    <div class="qcount" id="qcount"></div>
+    <div class="qtag" id="qtag"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="navrow">
+      <button class="btn ghost" id="prevBtn">上一题</button>
+      <button class="btn ghost" id="clearBtn">清除重来</button>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="page" id="result">
+    <div class="result-head">
+      <div class="scorelabel" id="scoreLabel"></div>
+      <div class="bigscore"><span id="scoreNum">0</span><small> 分</small></div>
+      <div class="rtitle" id="rtitle"></div>
+      <div class="rsub" id="rsub"></div>
+      <div class="rstamp" id="rstamp"></div>
+    </div>
+    <div class="card">
+      <h3 id="radarTitle">六维雷达</h3>
+      <svg id="radar" viewBox="0 0 300 300" width="280" height="280"></svg>
+    </div>
+    <div class="card">
+      <h3 id="barsTitle">对比</h3>
+      <div id="bars"></div>
+      <div class="gapnote" id="gapnote"></div>
+    </div>
+    <div class="card analysis">
+      <h3>三段解读</h3>
+      <p><span class="lab2">① 结果解读：</span><span id="a1"></span></p>
+      <p><span class="lab2">② 你的特质：</span><span id="a2"></span></p>
+      <p><span class="lab2">③ 具体建议：</span><span id="a3"></span></p>
+    </div>
+    <div class="share" id="shareText"></div>
+    <button class="btn" id="copyBtn">复制分享文案</button>
+    <button class="btn ghost" id="retryBtn">重 新 测 试</button>
+    <button class="btn ghost" id="homeBtn">换个测试</button>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   通用测试引擎：每个测试由配置驱动（维度 / 题目 / 计分 / 结果渲染）
+   ===================================================================== */
+
+/* ---------- 测试一：知行合一 · 执行力自测 ---------- */
+const EXEC = {
+  id:'exec', seal:'知',
+  coverTitle:'知行合一', coverSub:'· 执行力自测 ·',
+  quote:'「知是行之始，行是知之成。」——王阳明',
+  meta:['18 题','约 4 分钟','测你知与行的距离'],
+  desc:'本测试借鉴阳明心学「知行合一」：知（洞察·筹划）与行（勇决·笃行·克己）之间的缝隙，正是执行力的真相。六维度雷达，一看便知短板在哪。',
+  radarTitle:'六维雷达', barsTitle:'知 · 行 · 合一',
+  scoreLabel:'知行合一指数',
+  dims:[
+    {name:'明觉',desc:'洞察轻重、知晓为何'},
+    {name:'筹划',desc:'拆解目标、排布步骤'},
+    {name:'勇决',desc:'起念即行、不畏开头'},
+    {name:'笃行',desc:'遇挫不退、久久为功'},
+    {name:'克己',desc:'克制分心、抗住拖延'},
+    {name:'省察',desc:'知落于行、事上复盘'}
+  ],
+  questions:[
+    {dim:0,q:'当一堆任务同时压来，你通常：',opts:[{t:'先分清轻重缓急，把要事排在最前',s:100},{t:'心里有数，但执行时容易跑偏',s:66},{t:'什么都想做，结果捡了芝麻丢西瓜',s:33},{t:'常等到火烧眉毛才分清主次',s:0}]},
+    {dim:0,q:'定下「三个月读完一本书」后，你会：',opts:[{t:'马上拆成每周节点，写进日程',s:100},{t:'有大致打算，偶尔看进度',s:66},{t:'想着「有空就读」，没固定安排',s:33},{t:'基本靠兴致，最后多半没读完',s:0}]},
+    {dim:0,q:'别人请你帮忙，而你手头正忙，你会：',opts:[{t:'当即判断能否接，给明确答复',s:100},{t:'先应下，回头再看时间',s:66},{t:'不好意思拒绝，事后才发愁',s:33},{t:'稀里糊涂答应，最后两边落空',s:0}]},
+    {dim:1,q:'面对一个陌生大任务，你的第一反应是：',opts:[{t:'先画框架、查资料，列步骤再动手',s:100},{t:'大概想想要做啥，边做边看',s:66},{t:'直接上手，遇到坎再想办法',s:33},{t:'盯着任务发呆，不知从哪开始',s:0}]},
+    {dim:1,q:'你做计划时更倾向于：',opts:[{t:'留缓冲、定截止，且真的照做',s:100},{t:'列得细，但常被打断后放弃',s:66},{t:'只记个「要做的事」清单',s:33},{t:'很少做计划，全凭当天状态',s:0}]},
+    {dim:1,q:'在工具与方法上，你：',opts:[{t:'主动学高效方法并持续优化流程',s:100},{t:'用过一些工具，效果时好时坏',s:66},{t:'知道有方法论，但懒得系统学',s:33},{t:'靠蛮干，很少反思方法',s:0}]},
+    {dim:2,q:'脑子里闪过「现在就做点什么」的念头，你：',opts:[{t:'多数时候5分钟内就动起来',s:100},{t:'有时能立刻做，有时犹豫',s:66},{t:'常想「等状态好点」，然后忘了',s:33},{t:'几乎总要等「合适时机」才动',s:0}]},
+    {dim:2,q:'一件让你有点怯场的事（如打电话谈合作），你：',opts:[{t:'准备一下就拨，不给自己反悔机会',s:100},{t:'拖一小会儿，但当天会完成',s:66},{t:'拖一两天，靠逼自己才做',s:33},{t:'能拖则拖，最后常不了了之',s:0}]},
+    {dim:2,q:'周末想运动，闹钟响了你：',opts:[{t:'起身就走，不给自己谈判余地',s:100},{t:'挣扎一下，多半还是去了',s:66},{t:'按掉闹钟，「明天再说」',s:33},{t:'根本不设这种闹钟',s:0}]},
+    {dim:3,q:'一件事做到一半遇到挫折，你：',opts:[{t:'调整方案继续，轻易不放弃',s:100},{t:'歇一歇，缓过来接着做',s:66},{t:'受打击就想先放放',s:33},{t:'容易干脆撂挑子',s:0}]},
+    {dim:3,q:'连续21天的习惯打卡，到第10天你：',opts:[{t:'已成形，顺手就完成了',s:100},{t:'偶有中断但会补上',s:66},{t:'开始找借口偷懒',s:33},{t:'早就断过好几回了',s:0}]},
+    {dim:3,q:'长期坚持的事（学习/健身等），你：',opts:[{t:'有2件以上坚持超半年',s:100},{t:'有1件断断续续在坚持',s:66},{t:'总在「重新开始」循环',s:33},{t:'几乎没真正长期坚持过',s:0}]},
+    {dim:4,q:'刷手机停不下来时，你：',opts:[{t:'设时限/用工具，到点就收',s:100},{t:'能意识到并偶尔克制',s:66},{t:'刷完才后悔，下次还这样',s:33},{t:'经常一刷就是几小时',s:0}]},
+    {dim:4,q:'有件「重要但不紧急」的事（如体检），你：',opts:[{t:'主动预约，趁早办掉',s:100},{t:'记着，但常拖到快过期',s:66},{t:'拖到出状况才去',s:33},{t:'能拖多久拖多久',s:0}]},
+    {dim:4,q:'睡前复盘当天，你：',opts:[{t:'每天花几分钟，真看完成情况',s:100},{t:'偶尔想到就想想',s:66},{t:'想过但很少落实',s:33},{t:'从不复盘',s:0}]},
+    {dim:5,q:'你「知道该怎么做」和「实际怎么做」之间：',opts:[{t:'基本一致，说的和做的对得上',s:100},{t:'大体一致，少数时候脱节',s:66},{t:'常出现「懂很多却做不到」',s:33},{t:'严重割裂，知行差很远',s:0}]},
+    {dim:5,q:'学到一个好方法（如时间块），你：',opts:[{t:'当周就用进日常，固化成习惯',s:100},{t:'试过几次，没坚持',s:66},{t:'收藏了「以后用」，再没打开',s:33},{t:'看完觉得有理，转头就忘',s:0}]},
+    {dim:5,q:'读到阳明心学或方法论后，你：',opts:[{t:'会挑一点立刻用在事上磨练',s:100},{t:'有触动，偶尔实践',s:66},{t:'觉得受启发，生活没变',s:33},{t:'听听而已，从不落地',s:0}]}
+  ],
+  dimTip:{
+    '明觉':{tip:'你常陷在琐事里分不清主次。',sug:'练「立志」：每天开工前先写清「今日最要紧的一件事」，只认这一件，其余皆为次。王阳明以立志为先，志立则方向定。'},
+    '筹划':{tip:'你容易凭感觉上手，少了拆解。',sug:'学「分合」：任何大任务先拆成≤3步的小动作，每步可立刻执行。把「做PPT」拆成「列大纲→填三页→统格式」，知行之间便没了模糊地带。'},
+    '勇决':{tip:'念头常在「等状态」里凉掉。',sug:'用「当下一刻」破局：规定自己「想到就动前5分钟」，不许和大脑谈判。起念即行，正是知行合一的第一公里。'},
+    '笃行':{tip:'遇到挫折容易松劲。',sug:'行中「事上磨练」：把每次卡顿当成练手的机会而非退场信号，调一步再走一步。王阳明说「人须在事上磨，方立得住」。'},
+    '克己':{tip:'分心和拖延偷走了你的时间。',sug:'立「省察克治」之功：每晚花3分钟看今日哪项该做没做，明日先斩它。克己不是硬扛，而是每日小胜的积累。'},
+    '省察':{tip:'你常「懂了却没用上」。',sug:'做「即知即行」：每学到一点方法，当周就挑一处落地，哪怕只改一个小习惯。让知真正沉淀为行，缝隙自然合拢。'}
+  },
+  tiers:[
+    {min:85,name:'良知通透',sub:'知行浑然一体',stamp:'圣人境'},
+    {min:70,name:'笃行君子',sub:'事上磨练有成',stamp:'君子境'},
+    {min:55,name:'渐修学人',sub:'知行渐相合',stamp:'学人境'},
+    {min:40,name:'知行之隙',sub:'知多行寡待补',stamp:'缝隙境'},
+    {min:0,name:'困而知之',sub:'起步下功夫处',stamp:'起步境'}
+  ],
+  compute(dimScores, answers){
+    const 知=Math.round((dimScores[0]+dimScores[1])/2);
+    const 行=Math.round((dimScores[2]+dimScores[3]+dimScores[4])/3);
+    const 合一=dimScores[5];
+    const index=Math.round(0.3*知+0.5*行+0.2*合一);
+    const gap=知-行;
+    return {index, bars:[
+      {lab:'知',val:知,color:'var(--ink)'},
+      {lab:'行',val:行,color:'var(--cinnabar)'},
+      {lab:'合一',val:合一,color:'var(--gold)'}
+    ], gap, gapType:'zhi'};
+  },
+  analysis(r, dimScores){
+    const 知=r.bars[0].val, 行=r.bars[1].val;
+    let a1;
+    if(r.gap>=15) a1=`你的知行合一指数为 ${r.index} 分。数据里，「知」(${知})明显高于「行」(${行})，典型的「懂得很多，落地很少」。王阳明讲「知而不行，只是未知」——你并非不知，而是知与行之间还隔着一道「启动」的坎，这恰是执行力最该补的一课。`;
+    else if(r.gap<=-15) a1=`你的知行合一指数为 ${r.index} 分。「行」(${行})领先于「知」(${知})，你是个肯干的人，但有时干得猛却方向飘——行动跑在了思考前面。补一点「明觉」与「筹划」，让力气花在刀刃上，执行力会更稳更准。`;
+    else a1=`你的知行合一指数为 ${r.index} 分，知(${知})与行(${行})基本咬合，差距仅 ${Math.abs(r.gap)} 分。这说明你已初步做到「想到就做、做了能复盘」，是难得的状态；守住它、再把短板补实，便能更上层楼。`;
+    let maxI=0,minI=0; dimScores.forEach((v,i)=>{if(v>dimScores[maxI])maxI=i;if(v<dimScores[minI])minI=i;});
+    const maxD=this.dims[maxI], minD=this.dims[minI];
+    const a2=`纵向看，你最强的是「${maxD.name}·${maxD.desc}」(${dimScores[maxI]}分)，最弱的是「${minD.name}·${minD.desc}」(${dimScores[minI]}分)。${this.dimTip[minD.name].tip}短板不补，知与行就难真正合拢。`;
+    const a3=this.dimTip[minD.name].sug;
+    let gapnote;
+    if(r.gap>=15) gapnote=`知行鸿沟 ${r.gap} 分：你「懂得多、落地少」，缺口在「行」。`;
+    else if(r.gap<=-15) gapnote=`知行鸿沟 ${Math.abs(r.gap)} 分：你「肯干但方向飘」，缺口在「知」。`;
+    else gapnote=`知行咬合良好，差距仅 ${Math.abs(r.gap)} 分。`;
+    const tier=this.tiers.find(t=>r.index>=t.min)||this.tiers[this.tiers.length-1];
+    return {a1,a2,a3,gapnote,share:`我的知行合一指数是 ${r.index} 分，属「${tier.name}·${tier.sub}」。\n王阳明说「知是行之始，行是知之成」——你敢来测测你的执行力吗？`};
+  }
+};
+
+/* ---------- 测试二：上班 vs 创业 适配测试 ---------- */
+const CAREER = {
+  id:'career', seal:'商',
+  coverTitle:'上班 or 创业', coverSub:'· 适配自测 ·',
+  quote:'「知人者智，自知者明。」——老子',
+  meta:['18 题','约 4 分钟','你更适合上班还是创业'],
+  desc:'创业不是勇敢者的游戏，而是特质与资源的匹配。本测试测你的「创业倾向指数」，并从风险、自主、资源、抗压、敏锐、掌控六面剖析，告诉你更适合哪一种活法。',
+  radarTitle:'创业素养剖面', barsTitle:'上班适配 · 创业适配',
+  scoreLabel:'创业倾向指数',
+  dims:[
+    {name:'风险承受',desc:'敢押上不确定的筹码'},
+    {name:'自主驱动',desc:'渴望自己说了算'},
+    {name:'资源整合',desc:'找人找钱组局'},
+    {name:'抗压耐挫',desc:'长期没反馈也撑住'},
+    {name:'机会敏锐',desc:'看得见需求与红利'},
+    {name:'掌控欲',desc:'想拥有「我的」事业'}
+  ],
+  questions:[
+    {dim:0,q:'手头有笔能撑半年的积蓄，遇到个不确定的机会，你：',opts:[{t:'押上一部分，输了也认',s:100},{t:'投一点试水，控制仓位',s:66},{t:'再看看，等更稳',s:33},{t:'绝不动积蓄去冒险',s:0}]},
+    {dim:0,q:'高薪但可能被裁 vs 稳定但钱少，你选：',opts:[{t:'高薪，怕裁就再找',s:100},{t:'倾向高薪，但留后路',s:66},{t:'稳定，睡得着',s:33},{t:'只选稳定，钱少点没事',s:0}]},
+    {dim:0,q:'朋友邀你合伙，前景好但没底薪，你：',opts:[{t:'立刻算账，敢 All in',s:100},{t:'先兼职试，跑通再全职',s:66},{t:'心动但不敢，怕没保障',s:33},{t:'直接拒绝，要稳定',s:0}]},
+    {dim:1,q:'被人管着安排每天工作，你：',opts:[{t:'浑身不自在，想自己说了算',s:100},{t:'能忍，但常想自己干',s:66},{t:'习惯了，还行',s:33},{t:'挺好，有人管省心',s:0}]},
+    {dim:1,q:'一个想法在脑子里，你更想：',opts:[{t:'自己做成产品 / 生意',s:100},{t:'做成副业试试',s:66},{t:'分享给老板看能否立项',s:33},{t:'想想就行，懒得动',s:0}]},
+    {dim:1,q:'工作里的规则流程，你通常：',opts:[{t:'总想打破、另搞一套',s:100},{t:'会质疑，局部优化',s:66},{t:'照着做，别出错',s:33},{t:'严格遵守，最安全',s:0}]},
+    {dim:2,q:'要办成一件没资源的事，你第一反应：',opts:[{t:'找人、找钱、组局，资源是凑出来的',s:100},{t:'先列缺啥，再一个个补齐',s:66},{t:'有点犯难，等条件齐',s:33},{t:'没资源就放弃',s:0}]},
+    {dim:2,q:'让你去拉第一个客户 / 投资人，你：',opts:[{t:'兴奋，主动出击',s:100},{t:'硬着头皮能上',s:66},{t:'发愁，不太会来事',s:33},{t:'宁可写代码也不去 social',s:0}]},
+    {dim:2,q:'你的人脉里，多为：',opts:[{t:'跨行能办事的狠人 / 资源方',s:100},{t:'有几个能帮上忙的朋友',s:66},{t:'同温层同事居多',s:33},{t:'基本不经营关系',s:0}]},
+    {dim:3,q:'连续三个月没收入但方向对，你：',opts:[{t:'扛得住，越挫越兴奋',s:100},{t:'焦虑但能撑',s:66},{t:'开始慌，想回去上班',s:33},{t:'一个月就崩了',s:0}]},
+    {dim:3,q:'被客户放鸽子 / 项目黄了，你：',opts:[{t:'立刻找下一个，皮实',s:100},{t:'郁闷一下，继续',s:66},{t:'受打击，缓很久',s:33},{t:'再也不想折腾',s:0}]},
+    {dim:3,q:'长期没有正向反馈，你：',opts:[{t:'自己制造小胜利撑住',s:100},{t:'靠自律硬扛',s:66},{t:'容易自我怀疑',s:33},{t:'需要外界认可才动',s:0}]},
+    {dim:4,q:'刷到一条新政策 / 新平台红利，你：',opts:[{t:'马上想：我能不能蹭上',s:100},{t:'研究下，看有没有机会',s:66},{t:'看个热闹',s:33},{t:'跟我无关',s:0}]},
+    {dim:4,q:'身边人吐槽的痛点，你看到的是：',opts:[{t:'一门生意 / 一个产品',s:100},{t:'也许能做个东西',s:66},{t:'只是吐槽而已',s:33},{t:'纯吐槽，没想法',s:0}]},
+    {dim:4,q:'看到别人赚钱的项目，你：',opts:[{t:'拆解它，想复制 + 改良',s:100},{t:'分析下值不值得跟',s:66},{t:'羡慕，没行动',s:33},{t:'觉得是运气',s:0}]},
+    {dim:5,q:'你更在意：',opts:[{t:'这事是不是我的',s:100},{t:'我有没有主导权',s:66},{t:'我分到的够不够',s:33},{t:'按时发工资就行',s:0}]},
+    {dim:5,q:'对「打工 vs 给自己干」的想象，你更向往：',opts:[{t:'自己的公司，自己的招牌',s:100},{t:'有小团队，自己拍板',s:66},{t:'好平台上的核心岗',s:33},{t:'安稳一岗干到老',s:0}]},
+    {dim:5,q:'如果一件事成不了「自己的」，你会：',opts:[{t:'兴趣大减，宁可不做',s:100},{t:'看回报，能接受合作',s:66},{t:'无所谓，完成就好',s:33},{t:'最好别担责',s:0}]}
+  ],
+  dimTip:{
+    '风险承受':{tip:'你对不确定性的耐受偏低。',sug:'若想创业，先从「亏得起」的小成本试错开始，用确定性训练风险肌肉；上班则把稳当作你的护城河。'},
+    '自主驱动':{tip:'你更习惯被安排。',sug:'创业前先把「自己拍板」练起来：从主导一个小项目、一份副业开始，体会 owner 的感受。'},
+    '资源整合':{tip:'你不太擅长组局拉资源。',sug:'创业最吃「找人找钱」，先刻意经营跨界人脉、练一次「把事凑成」；上班则把协作力做成你的标签。'},
+    '抗压耐挫':{tip:'挫折容易把你打回原形。',sug:'创业是长期没反馈的马拉松，先练「被拒后仍拨下一通」；上班可在稳定中积累抗压的小胜。'},
+    '机会敏锐':{tip:'你对红利不够敏感。',sug:'每天花10分钟看「别人在为什么买单」，把吐槽翻译成需求，敏锐度是练出来的。'},
+    '掌控欲':{tip:'你更在意分内，而非拥有。',sug:'想清楚你要的是「我的招牌」还是「安稳一岗」——创业的本质，是愿意为 ownership 承担不确定性。'}
+  },
+  tiers:[
+    {min:72,name:'天生的创业者',sub:'创业契合度极高',stamp:'创业境'},
+    {min:58,name:'创业预备役',sub:'可冲，先小步试错',stamp:'预备境'},
+    {min:45,name:'骑墙观望者',sub:'利弊参半，看阶段与资源',stamp:'观望境'},
+    {min:31,name:'稳健上班族',sub:'在体系里更能发光',stamp:'上班境'},
+    {min:0,name:'体制安心派',sub:'稳定环境最滋养你',stamp:'安稳境'}
+  ],
+  compute(dimScores){
+    const 创业=Math.round(dimScores.reduce((a,b)=>a+b,0)/dimScores.length);
+    const 上班=100-创业;
+    const diff=创业-上班; // >0 创业占优
+    return {index:创业, bars:[
+      {lab:'上班适配',val:上班,color:'var(--ink)'},
+      {lab:'创业适配',val:创业,color:'var(--cinnabar)'}
+    ], diff};
+  },
+  analysis(r, dimScores){
+    const 创业=r.index, 上班=r.bars[0].val, diff=r.diff;
+    let a1;
+    if(diff>=10) a1=`你的创业倾向指数为 ${创业} 分，创业适配明显高于上班（差 ${diff} 分）。你骨子里渴望掌控与自主，给足空间就能自己长出业务——但别把「想创业」当「已创业」，先验证再 All in。`;
+    else if(diff<=-10) a1=`你的创业倾向指数为 ${创业} 分，上班适配更高（差 ${-diff} 分）。你更需要在稳定结构里发挥，体系能替你扛住风险与不确定性；把专业做深，比独自掌舵更适合当下的你。`;
+    else a1=`你的创业倾向指数为 ${创业} 分，上班与创业势均力敌（差 ${Math.abs(diff)} 分）。你处在「都能干、都没必胜」的骑墙区，别急着二选一——先用副业摸一次真实市场再说。`;
+    let maxI=0,minI=0; dimScores.forEach((v,i)=>{if(v>dimScores[maxI])maxI=i;if(v<dimScores[minI])minI=i;});
+    const maxD=this.dims[maxI], minD=this.dims[minI];
+    const a2=`创业素养里，你最强的是「${maxD.name}·${maxD.desc}」(${dimScores[maxI]}分)，最弱的是「${minD.name}·${minD.desc}」(${dimScores[minI]}分)。${this.dimTip[minD.name].tip}`;
+    let a3;
+    if(创业>=72) a3='你天生适合自己掌舵。别等「完美时机」——用最小成本验证第一个需求：先做出一个能收到钱的小东西，再谈放大。王阳明说「知是行之始」，先动起来，认知会在事上长出来。';
+    else if(创业>=58) a3='你具备创业底子，但还差「跑通一次」。建议用业余时间做一门能收款的副业，验证自己能否独立搞定获客与交付；跑通了，再谈全职创业。';
+    else if(创业>=45) a3='你上班创业都能干，关键是资源与阶段。最稳的路：先以副业试水，用真实收入说话，等「创业适配」被验证再下注，别凭想象辞职。';
+    else a3='你在体系内更能发光。把创业那股劲，换成「把专业做深、把协作做顺」——成为团队里离不开的人，比独自扛风险更划算。真想折腾，也从极轻量副业开始。';
+    let gapnote;
+    if(diff>=10) gapnote='创业适配占优——你更适合自己掌舵。';
+    else if(diff<=-10) gapnote='上班适配占优——体系内你更稳。';
+    else gapnote='上班与创业势均力敌，建议副业验证。';
+    const tier=this.tiers.find(t=>r.index>=t.min)||this.tiers[this.tiers.length-1];
+    return {a1,a2,a3,gapnote,share:`我的创业倾向指数是 ${创业} 分，属「${tier.name}·${tier.sub}」。\n你更适合上班还是创业？来测测你的底层特质。`};
+  }
+};
+
+/* ---------- 测试三：霍兰德职业兴趣（RIASEC） ---------- */
+const H_OPT=[{t:'非常符合',s:100},{t:'比较符合',s:66},{t:'不太符合',s:33},{t:'完全不符合',s:0}];
+const HOLLAND = {
+  id:'holland', seal:'职',
+  coverTitle:'霍兰德职业兴趣', coverSub:'· RIASEC 自测 ·',
+  quote:'「知之者不如好之者，好之者不如乐之者。」——孔子',
+  meta:['18 题','约 4 分钟','测你天生适合的职业'],
+  desc:'霍兰德把人的职业兴趣分成六种：现实 R、研究 I、艺术 A、社会 S、企业 E、常规 C。本测试测你的六型剖面，给出专属兴趣代码与匹配职业方向。',
+  radarTitle:'六型兴趣剖面', barsTitle:'六型兴趣强度（降序）',
+  scoreLabel:'兴趣主导得分',
+  dims:[
+    {name:'现实型',letter:'R',sub:'实干家',desc:'动手操作、具体事物',careers:['机械/电子工程师','技师与维修','农林牧渔','厨师/烘焙','健身教练','程序员(底层/运维)']},
+    {name:'研究型',letter:'I',sub:'思辨者',desc:'分析探索、抽象规律',careers:['科研/实验员','数据分析师','医生/药师','程序员','高校教师','检测/化验']},
+    {name:'艺术型',letter:'A',sub:'创造者',desc:'自由表达、审美与创意',careers:['平面/UI设计师','作家/编辑','音乐人','视频编导','插画师','艺术教育']},
+    {name:'社会型',letter:'S',sub:'助人者',desc:'沟通服务、教育与共情',careers:['教师','心理咨询师','护士/社工','HR/招聘','培训师','公务员(窗口)']},
+    {name:'企业型',letter:'E',sub:'影响者',desc:'领导说服、目标与掌控',careers:['创业者','销售/商务','管理者','市场/运营','公关','项目经理']},
+    {name:'常规型',letter:'C',sub:'秩序者',desc:'规范细致、稳定可预期',careers:['会计','行政/文秘','银行柜员','法务','质量管控','数据录入']}
+  ],
+  questions:[
+    {dim:0,q:'比起开会讨论方案，我更愿意亲手把东西做出来。',opts:H_OPT},
+    {dim:0,q:'我喜欢修理、组装或操作具体设备（如电脑、家具、器械）。',opts:H_OPT},
+    {dim:0,q:'户外劳作、动手实验或体力活动让我感到充实。',opts:H_OPT},
+    {dim:1,q:'遇到问题时，我习惯先想清原理和逻辑，再动手。',opts:H_OPT},
+    {dim:1,q:'我喜欢阅读、钻研抽象的理论与规律。',opts:H_OPT},
+    {dim:1,q:'数据分析、实验验证或推导结论让我有满足感。',opts:H_OPT},
+    {dim:2,q:'我喜欢用文字、图像或音乐等形式表达自己的想法。',opts:H_OPT},
+    {dim:2,q:'我对美感、设计、氛围很敏感，不喜欢被条条框框限制。',opts:H_OPT},
+    {dim:2,q:'比起按流程执行，我更享受自由创作的过程。',opts:H_OPT},
+    {dim:3,q:'我乐于倾听别人的烦恼并帮忙出主意。',opts:H_OPT},
+    {dim:3,q:'教书、咨询、志愿服务这类「与人打交道」的工作让我有动力。',opts:H_OPT},
+    {dim:3,q:'我能敏锐察觉他人的情绪变化。',opts:H_OPT},
+    {dim:4,q:'我喜欢组织活动、带动别人一起把事做成。',opts:H_OPT},
+    {dim:4,q:'我享受说服、谈判或争取资源的过程。',opts:H_OPT},
+    {dim:4,q:'设定目标并推动结果达成让我兴奋。',opts:H_OPT},
+    {dim:5,q:'我做事喜欢有清晰流程、清单和计划。',opts:H_OPT},
+    {dim:5,q:'处理数据、文档、账目等需要细致耐心的工作我能坐得住。',opts:H_OPT},
+    {dim:5,q:'稳定、可预期的环境让我更安心。',opts:H_OPT}
+  ],
+  dimTip:{
+    '现实型':{tip:'你的兴趣在「动手实操」，偏向具体事物。',sug:'你适合与物打交道的工作：机械、技术、农林、运动、制作。把「做」的爱好练成一门手艺，比坐办公室更能发挥。'},
+    '研究型':{tip:'你偏好思考探索，爱钻研原理。',sug:'研究、分析、技术类岗位是你的主场。保持好奇，把「想清楚」变成「说得清、做得出」，便是竞争力。'},
+    '艺术型':{tip:'你追求自由表达与美感。',sug:'创作、设计、艺术类工作让你发光。少一点条框束缚，多一点作品沉淀，把审美变成可交付的价值。'},
+    '社会型':{tip:'你擅长与人连接、乐于助人。',sug:'教育、咨询、医护、服务类工作契合你。把共情力系统化，成为别人愿意找的「那个人」。'},
+    '企业型':{tip:'你有领导与影响他人的冲动。',sug:'销售、管理、创业、运营类方向适合你。把「带动别人」练成目标管理与资源整合的真本事。'},
+    '常规型':{tip:'你偏好秩序、规范与稳定。',sug:'财务、行政、数据、流程类工作最衬你。把细致与可靠做成口碑，在体系内做不可替代的人。'}
+  },
+  compute(dimScores){
+    const order=[...dimScores.keys()].sort((a,b)=>dimScores[b]-dimScores[a]);
+    const code=order.slice(0,3).map(i=>this.dims[i].letter).join('');
+    const dom=order[0];
+    const bars=order.map(i=>({lab:this.dims[i].name, val:dimScores[i], color: i===dom?'var(--cinnabar)':'var(--ink)'}));
+    const tier={name:this.dims[dom].name, sub:this.dims[dom].sub, stamp:this.dims[dom].letter+'型'};
+    return {index:dimScores[dom], bars, code, dom, order, tier};
+  },
+  analysis(r, dimScores){
+    const order=r.order, code=r.code, dom=order[0];
+    const domD=this.dims[dom], second=this.dims[order[1]], third=this.dims[order[2]];
+    const minI=order[order.length-1];
+    const a1=`你的霍兰德兴趣代码是 ${code}（${domD.name}·${second.name}·${third.name}）。主导类型是「${domD.name}·${domD.desc}」——你天然被这类活动吸引，做起来更投入、更持久、更有满足感。代码越靠前，代表它对你职业选择的影响越大。`;
+    const a2=`六型中你最强的是「${domD.name}」(${dimScores[dom]}分)，最弱的是「${this.dims[minI].name}·${this.dims[minI].desc}」(${dimScores[minI]}分)。${this.dimTip[this.dims[minI].name].tip}选职业时，别硬逼自己钻最弱的那一头。`;
+    const a3=`结合你的代码 ${code}，最匹配的方向是：${domD.careers.slice(0,4).join('、')} 等。建议优先从「${domD.name}」切入，再用「${second.name}」「${third.name}」做加成——比如 ${domD.careers[0]} 若叠加 ${second.name}特质会更吃香。先在一个匹配岗上做深，再谈跨界。`;
+    const gapnote=`你的霍兰德代码：${code} —— 主导「${domD.letter}」型`;
+    return {a1,a2,a3,gapnote,share:`我的霍兰德职业兴趣代码是 ${code}（${domD.name} 主导）。\n想知道你天生适合什么职业方向？来测测你的 RIASEC 类型。`};
+  }
+};
+
+const TESTS = {exec:EXEC, career:CAREER, holland:HOLLAND};
+
+/* ===================== 运行逻辑 ===================== */
+let active = null;
+let state = {q:0, a:[]};
+
+function keyOf(id){ return 'zhixing_'+id; }
+function save(){ try{ localStorage.setItem(keyOf(active.id), JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{ const r=JSON.parse(localStorage.getItem(keyOf(active.id)));
+    if(r&&Array.isArray(r.a)&&r.a.length===active.questions.length) state=r;
+  }catch(e){}
+}
+function reset(){ state={q:0,a:new Array(active.questions.length).fill(-1)}; save(); }
+
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* 首页 */
+function renderHome(){
+  const list=document.getElementById('testList');
+  list.innerHTML='';
+  Object.values(TESTS).forEach(t=>{
+    const card=document.createElement('div');
+    card.className='testcard';
+    card.innerHTML=`<div class="tc-top"><span class="tc-name">${t.coverTitle}</span><span class="tc-tag">${t.questions.length} 题</span></div>
+      <div class="tc-desc">${t.desc}</div>
+      <div class="tc-go">开始测试 →</div>`;
+    card.onclick=()=>openCover(t.id);
+    list.appendChild(card);
+  });
+  show('home');
+}
+
+/* 封面 */
+function openCover(id){
+  active=TESTS[id];
+  load();
+  const answered=state.a.filter(x=>x>=0).length;
+  document.getElementById('coverSeal').textContent=active.seal;
+  document.getElementById('coverTitle').textContent=active.coverTitle;
+  document.getElementById('coverSub').textContent=active.coverSub;
+  document.getElementById('coverQuote').textContent=active.quote;
+  document.getElementById('coverMeta').innerHTML=active.meta.map(m=>`<span>${m}</span>`).join('');
+  document.getElementById('coverDesc').textContent=active.desc;
+  // 若已完成，直接看结果
+  if(answered===active.questions.length){
+    computeAndShow(); return;
+  }
+  show('cover');
+}
+document.getElementById('startBtn').onclick=()=>{
+  const answered=state.a.filter(x=>x>=0).length;
+  if(answered>0 && answered<active.questions.length){
+    if(confirm(`检测到未完成进度（已答 ${answered} 题），是否继续？取消则从头开始。`)){ renderQuiz(); }
+    else { reset(); renderQuiz(); }
+  }else{ renderQuiz(); }
+};
+document.getElementById('backHomeBtn').onclick=renderHome;
+
+/* 答题 */
+function renderQuiz(){
+  const i=state.q, item=active.questions[i], dim=active.dims[item.dim];
+  document.getElementById('dimTag').textContent=`维度 · ${dim.name}`;
+  document.getElementById('pgTag').textContent=`第 ${i+1} / ${active.questions.length} 题`;
+  document.getElementById('progBar').style.width=((i)/active.questions.length*100)+'%';
+  document.getElementById('qcount').textContent=`进度 ${Math.round(i/active.questions.length*100)}%`;
+  document.getElementById('qtag').textContent=`${dim.name}｜${dim.desc}`;
+  document.getElementById('qtext').textContent=item.q;
+  const box=document.getElementById('opts'); box.innerHTML='';
+  item.opts.forEach((o,oi)=>{
+    const el=document.createElement('div');
+    el.className='opt'+(state.a[i]===oi?' sel':'');
+    el.innerHTML=`<span class="k">${'ABCD'[oi]}</span><span>${o.t}</span>`;
+    el.onclick=()=>choose(i,oi);
+    box.appendChild(el);
+  });
+  document.getElementById('prevBtn').style.visibility=i===0?'hidden':'visible';
+  show('quiz');
+}
+function choose(i,oi){
+  state.a[i]=oi; save();
+  document.querySelectorAll('#opts .opt').forEach((el,idx)=>el.classList.toggle('sel',idx===oi));
+  setTimeout(()=>{
+    if(i<active.questions.length-1){ state.q=i+1; save(); renderQuiz();
+      document.getElementById('progBar').style.width=((state.q)/active.questions.length*100)+'%';
+    }else{ document.getElementById('progBar').style.width='100%'; computeAndShow(); }
+  },300);
+}
+document.getElementById('prevBtn').onclick=()=>{ if(state.q>0){ state.q--; save(); renderQuiz(); } };
+document.getElementById('clearBtn').onclick=()=>{ if(confirm('确定清除进度，从头开始？')){ reset(); renderQuiz(); } };
+
+/* 计分 */
+function dimAverages(){
+  const sum=new Array(active.dims.length).fill(0), cnt=new Array(active.dims.length).fill(0);
+  active.questions.forEach((q,qi)=>{ const v=state.a[qi]>=0?q.opts[state.a[qi]].s:0; sum[q.dim]+=v; cnt[q.dim]++; });
+  return sum.map((s,i)=> cnt[i]?Math.round(s/cnt[i]):0);
+}
+function computeAndShow(){
+  const dimScores=dimAverages();
+  const r=active.compute(dimScores, state.a);
+  const tier=r.tier || active.tiers.find(t=>r.index>=t.min)||active.tiers[active.tiers.length-1];
+  const an=active.analysis(r, dimScores);
+
+  document.getElementById('scoreLabel').textContent=active.scoreLabel;
+  const scoreEl=document.getElementById('scoreNum'); let cur=0; const target=r.index;
+  const step=Math.max(1,Math.round(target/40));
+  const timer=setInterval(()=>{ cur+=step; if(cur>=target){cur=target;clearInterval(timer);} scoreEl.textContent=cur; },22);
+  document.getElementById('rtitle').textContent=`「${tier.name}」`;
+  document.getElementById('rsub').textContent=tier.sub;
+  document.getElementById('rstamp').textContent=tier.stamp;
+
+  document.getElementById('radarTitle').textContent=active.radarTitle;
+  drawRadar(dimScores, active.dims.map(d=>d.name));
+
+  document.getElementById('barsTitle').textContent=active.barsTitle;
+  const barsBox=document.getElementById('bars'); barsBox.innerHTML='';
+  r.bars.forEach(b=>{
+    const row=document.createElement('div'); row.className='gapbar';
+    row.innerHTML=`<span class="lab">${b.lab}</span><span class="track"><i style="width:${b.val}%;background:${b.color}"></i></span><span class="val">${b.val}</span>`;
+    barsBox.appendChild(row);
+  });
+  document.getElementById('gapnote').textContent=an.gapnote;
+
+  document.getElementById('a1').textContent=an.a1;
+  document.getElementById('a2').textContent=an.a2;
+  document.getElementById('a3').textContent=an.a3;
+  document.getElementById('shareText').textContent=an.share;
+  show('result');
+}
+
+/* 雷达图 */
+function drawRadar(scores, labels){
+  const svg=document.getElementById('radar');
+  const cx=150,cy=150,R=105,n=scores.length;
+  const ang=i=>(-90+i*360/n)*Math.PI/180;
+  const pt=(i,r)=>[cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];
+  let h='';
+  [0.25,0.5,0.75,1].forEach(f=>{
+    let pts=''; for(let i=0;i<n;i++){const [x,y]=pt(i,R*f);pts+=`${x.toFixed(1)},${y.toFixed(1)} `;}
+    h+=`<polygon points="${pts}" fill="none" stroke="#cbbfa8" stroke-width="1" opacity="${f===1?0.9:0.5}"/>`;
+  });
+  for(let i=0;i<n;i++){
+    const [x,y]=pt(i,R); h+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbbfa8" stroke-width="1"/>`;
+    const [lx,ly]=pt(i,R+20); const anchor=Math.abs(lx-cx)<5?'middle':(lx>cx?'start':'end');
+    h+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" font-size="12" fill="#5b5249" text-anchor="${anchor}" font-family="serif">${labels[i]}</text>`;
+  }
+  let dpts=''; for(let i=0;i<n;i++){const [x,y]=pt(i,R*scores[i]/100);dpts+=`${x.toFixed(1)},${y.toFixed(1)} `;}
+  h+=`<polygon points="${dpts}" fill="rgba(178,58,48,.22)" stroke="#b23a30" stroke-width="2"/>`;
+  for(let i=0;i<n;i++){const [x,y]=pt(i,R*scores[i]/100);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#b23a30"/>`;}
+  svg.innerHTML=h;
+}
+
+/* 结果按钮 */
+document.getElementById('copyBtn').onclick=()=>{
+  const txt=document.getElementById('shareText').textContent;
+  navigator.clipboard?.writeText(txt).then(()=>{
+    const b=document.getElementById('copyBtn'),o=b.textContent;b.textContent='已复制 ✓';setTimeout(()=>b.textContent=o,1500);
+  }).catch(()=>alert('复制失败，请长按文字手动复制'));
+};
+document.getElementById('retryBtn').onclick=()=>{ reset(); renderQuiz(); };
+document.getElementById('homeBtn').onclick=renderHome;
+
+/* 启动 */
+renderHome();
+</script>
+</body>
+</html>
